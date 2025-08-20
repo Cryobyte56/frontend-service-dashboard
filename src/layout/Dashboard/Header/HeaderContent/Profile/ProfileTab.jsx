@@ -12,9 +12,29 @@ import LogoutOutlined from '@ant-design/icons/LogoutOutlined';
 import UserOutlined from '@ant-design/icons/UserOutlined';
 import WalletOutlined from '@ant-design/icons/WalletOutlined';
 
+import { useNavigate } from 'react-router-dom';
+import { useContext } from 'react';
+import { AuthContext } from '@/contexts/AuthContext.jsx';
+
 // ==============================|| HEADER PROFILE - PROFILE TAB ||============================== //
 
 export default function ProfileTab() {
+
+  //Logout
+  const navigate = useNavigate();
+  const { setUser } = useContext(AuthContext);
+
+  const handleLogout = () => {
+    // Remove JWT Token
+    localStorage.removeItem('token');
+
+    // Reset AuthContext
+    setUser(null);
+
+    // Redirect to Login And Prevent Using Back Button for Returning
+    navigate('/login', { replace: true }); 
+  };
+
   return (
     <List component="nav" sx={{ p: 0, '& .MuiListItemIcon-root': { minWidth: 32 } }}>
       <ListItemButton>
@@ -46,7 +66,7 @@ export default function ProfileTab() {
         <ListItemIcon>
           <LogoutOutlined />
         </ListItemIcon>
-        <ListItemText primary="Logout" />
+        <ListItemText primary="Logout" onClick={handleLogout} />
       </ListItemButton>
     </List>
   );

@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
+import React, { useContext } from 'react';
 
 // material-ui
 import { useTheme } from '@mui/material/styles';
@@ -30,6 +31,9 @@ import SettingOutlined from '@ant-design/icons/SettingOutlined';
 import UserOutlined from '@ant-design/icons/UserOutlined';
 import avatar1 from 'assets/images/users/avatar-1.png';
 
+//Authentication
+import { AuthContext } from '@/contexts/AuthContext.jsx';
+
 // tab panel wrapper
 function TabPanel({ children, value, index, ...other }) {
   return (
@@ -50,6 +54,21 @@ function a11yProps(index) {
 
 export default function Profile() {
   const theme = useTheme();
+
+  const {user, setUser} = useContext(AuthContext);
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      fetch('http://localhost:8080/auth/me', {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+        .then((res) => res.json())
+        .then((data) => setUser(data))
+        .catch(() => setUser(null));
+    }
+  }, []);
+
 
   const anchorRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -90,7 +109,7 @@ export default function Profile() {
         <Stack direction="row" sx={{ gap: 1.25, alignItems: 'center', p: 0.5 }}>
           <Avatar alt="profile user" src={avatar1} size="sm" />
           <Typography variant="subtitle1" sx={{ textTransform: 'capitalize' }}>
-            John Doe
+            {user?.username || 'Guest'}
           </Typography>
         </Stack>
       </ButtonBase>
@@ -123,10 +142,10 @@ export default function Profile() {
                         <Stack direction="row" sx={{ gap: 1.25, alignItems: 'center' }}>
                           <Avatar alt="profile user" src={avatar1} sx={{ width: 32, height: 32 }} />
                           <Stack>
-                            <Typography variant="h6">John Doe</Typography>
-                            <Typography variant="body2" color="text.secondary">
-                              UI/UX Designer
+                            <Typography variant="h6" sx={{ textTransform: 'capitalize' }}>
+                              {user?.username || 'Guest'}
                             </Typography>
+                            <Typography color="text.secondary">{user?.email || ''}</Typography>
                           </Stack>
                         </Stack>
                       </Grid>
