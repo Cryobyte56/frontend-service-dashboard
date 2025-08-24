@@ -8,7 +8,6 @@ import ListItemText from '@mui/material/ListItemText';
 // assets
 import EditOutlined from '@ant-design/icons/EditOutlined';
 import ProfileOutlined from '@ant-design/icons/ProfileOutlined';
-import LogoutOutlined from '@ant-design/icons/LogoutOutlined';
 import UserOutlined from '@ant-design/icons/UserOutlined';
 import WalletOutlined from '@ant-design/icons/WalletOutlined';
 
@@ -19,20 +18,11 @@ import { AuthContext } from '@/contexts/AuthContext.jsx';
 // ==============================|| HEADER PROFILE - PROFILE TAB ||============================== //
 
 export default function ProfileTab() {
-
-  //Logout
   const navigate = useNavigate();
-  const { setUser } = useContext(AuthContext);
+  const { user, setUser } = useContext(AuthContext);
 
-  const handleLogout = () => {
-    // Remove JWT Token
-    localStorage.removeItem('token');
-
-    // Reset AuthContext
-    setUser(null);
-
-    // Redirect to Login And Prevent Using Back Button for Returning
-    navigate('/login', { replace: true }); 
+  const handleLogin = () => {
+    navigate('/login');
   };
 
   return (
@@ -43,6 +33,7 @@ export default function ProfileTab() {
         </ListItemIcon>
         <ListItemText primary="Edit Profile" />
       </ListItemButton>
+
       <ListItemButton>
         <ListItemIcon>
           <UserOutlined />
@@ -56,20 +47,17 @@ export default function ProfileTab() {
         </ListItemIcon>
         <ListItemText primary="Social Profile" />
       </ListItemButton>
+
       <ListItemButton>
         <ListItemIcon>
           <WalletOutlined />
         </ListItemIcon>
         <ListItemText primary="Billing" />
       </ListItemButton>
-      <ListItemButton>
-        <ListItemIcon>
-          <LogoutOutlined />
-        </ListItemIcon>
-        <ListItemText primary="Logout" onClick={handleLogout} />
-      </ListItemButton>
     </List>
   );
 }
 
-ProfileTab.propTypes = { handleLogout: PropTypes.func };
+ProfileTab.propTypes = {
+  handleLogout: PropTypes.func
+};

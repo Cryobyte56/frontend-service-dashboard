@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { Navigate, Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Navigate, Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
 import React, { useContext, useEffect, useState } from 'react';
 
 // material-ui
@@ -14,6 +14,7 @@ import InputLabel from '@mui/material/InputLabel';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import Alert from '@mui/material/Alert';
 
 // third-party
 import * as Yup from 'yup';
@@ -41,14 +42,23 @@ export default function AuthLogin({ isDemo = false }) {
   //User Profile
   const { user, setUser } = useContext(AuthContext);
 
+  //Password
   const [showPassword, setShowPassword] = React.useState(false);
   const handleClickShowPassword = () => {
     setShowPassword(!showPassword);
   };
 
+  //Mouse
   const handleMouseDownPassword = (event) => {
     event.preventDefault();
   };
+
+  //Alert Success if the User Signed-Up Successfully
+  const location = useLocation();
+  const [successMessage, setSuccessMessage] = React.useState(null);
+
+  //Account Status
+  const [statusMessage, setStatusMessage] = React.useState(null);
 
   const handleLogin = async (values, { setSubmitting, setErrors }) => {
     try {
@@ -63,20 +73,40 @@ export default function AuthLogin({ isDemo = false }) {
 
       const data = await response.json();
 
-        if (data.token) {
-          localStorage.setItem('token', data.token);
-          setUser({ username: data.username, email: data.email });
-          navigate('/');
-        } else {
-          setErrors({ submit: data.message || 'Login Failed' });
-        }
+      if (data.token) {
+        localStorage.setItem('token', data.token);
+        setUser({ username: values.username });
+        setStatusMessage(data.message || 'Login Successful');
+        navigate('/');
+      } else {
+        setErrors({ submit: data.message || 'Login Failed' });
+        setStatusMessage(data.message || 'Login Failed');
+      }
     } catch (err) {
       setErrors({ submit: 'Server Error' });
+      setStatusMessage('Server Error');
     } finally {
       setSubmitting(false);
     }
   };
 
+  //Auto-Dismiss Alert
+  useEffect(() => {
+    if (location.state?.success) {
+      setSuccessMessage(location.state.success);
+
+      window.history.replaceState({}, document.title);
+    }
+  }, [location]);
+
+  useEffect(() => {
+    if (successMessage) {
+      const timer = setTimeout(() => setSuccessMessage(null), 5000); // 5s
+      return () => clearTimeout(timer);
+    }
+  }, [successMessage]);
+
+  //Successful Login
   useEffect(() => {
     if (user) {
       navigate('/dashboard/default');
@@ -85,6 +115,15 @@ export default function AuthLogin({ isDemo = false }) {
 
   return (
     <>
+      {(successMessage || statusMessage) && (
+        <Alert
+          severity={successMessage ? 'success' : statusMessage?.toLowerCase().includes('success') ? 'success' : 'error'}
+          sx={{ mb: 2, borderRadius: 2 }}
+        >
+          {successMessage || statusMessage}
+        </Alert>
+      )}
+
       <Formik
         initialValues={{
           username: '',

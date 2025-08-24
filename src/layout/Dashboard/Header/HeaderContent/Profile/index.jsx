@@ -1,6 +1,8 @@
 import PropTypes from 'prop-types';
 import { useRef, useState, useEffect } from 'react';
 import React, { useContext } from 'react';
+import { Navigate, Link as RouterLink, useNavigate } from 'react-router-dom';
+
 
 // material-ui
 import { useTheme } from '@mui/material/styles';
@@ -55,8 +57,12 @@ function a11yProps(index) {
 export default function Profile() {
   const theme = useTheme();
 
-  const {user, setUser} = useContext(AuthContext);
+  const { user, setUser } = useContext(AuthContext);
 
+  //Routing
+  const navigate = useNavigate();
+
+  //JWT
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (token) {
@@ -69,6 +75,22 @@ export default function Profile() {
     }
   }, []);
 
+  //Authenticate User
+  const handleLogin = () => {
+    navigate('/login');
+  };
+
+  //Logout User
+  const handleLogout = () => {
+    // Remove JWT Token
+    localStorage.removeItem('token');
+
+    // Reset AuthContext
+    setUser(null);
+
+    // Redirect to Login and prevent back nav
+    navigate('/login', { replace: true });
+  };
 
   const anchorRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -145,13 +167,19 @@ export default function Profile() {
                             <Typography variant="h6" sx={{ textTransform: 'capitalize' }}>
                               {user?.username || 'Guest'}
                             </Typography>
-                            <Typography color="text.secondary">{user?.email || ''}</Typography>
+                            <Tooltip title={user?.email || ''}>
+                              <Box sx={{ maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                <Typography color="text.secondary" noWrap>
+                                  {user?.email || ''}
+                                </Typography>
+                              </Box>
+                            </Tooltip>
                           </Stack>
                         </Stack>
                       </Grid>
                       <Grid>
-                        <Tooltip title="Logout">
-                          <IconButton size="large" sx={{ color: 'text.primary' }}>
+                        <Tooltip title={user ? 'Logout' : 'Login'}>
+                          <IconButton size="large" sx={{ color: 'text.primary' }} onClick={user ? handleLogout : handleLogin}>
                             <LogoutOutlined />
                           </IconButton>
                         </Tooltip>
